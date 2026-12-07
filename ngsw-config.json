@@ -11,6 +11,14 @@
       }
     },
     {
+      "name": "apresentacao",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": ["/sobre/**"]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "prefetch",
       "updateMode": "prefetch",
