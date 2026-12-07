@@ -42,7 +42,8 @@ export const TIPO_POR_ALERTA: Record<StatusAlerta, TipoSelo> = {
       [class]="classes()"
     >
       <app-icone [nome]="iconeFinal()" tamanho="p" />
-      <span>
+      <!-- Quebra palavras longas ("Coordenadora") no zoom de 200% em vez de criar rolagem horizontal. -->
+      <span class="min-w-0 [overflow-wrap:anywhere]">
         @if (prefixoLeitor()) {
           <span class="sr-only">{{ prefixoLeitor() }}: </span>
         }
