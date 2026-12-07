@@ -1,0 +1,45 @@
+# Configuração do Supabase CLI (ambiente local) — espelha o que deve ser ajustado
+# no painel do projeto em produção (Authentication → Settings). Ver docs/IMPLANTACAO.md.
+project_id = "maos-unidas-gestao"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:4200"
+additional_redirect_urls = ["https://maos-unidas-gestao.vercel.app"]
+# JWT de curta duração (15 min) + refresh token com rotação.
+jwt_expiry = 900
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+# Sem cadastro aberto: contas são criadas pela coordenação (Edge Function convidar-voluntario).
+enable_signup = false
+enable_anonymous_sign_ins = false
+# Senha mínima de 8 caracteres com letras e números (hash bcrypt gerenciado pelo Auth).
+minimum_password_length = 8
+password_requirements = "letters_digits"
+
+[auth.rate_limit]
+# Proteção contra força bruta (por IP, a cada 5 minutos).
+sign_in_sign_ups = 30
+token_refresh = 150
+token_verifications = 30
+email_sent = 2
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+enable_confirmations = false
+
+[functions.convidar-voluntario]
+# Projetos com chaves de assinatura JWT assimétricas (ECC) não passam na verificação "legacy" do gateway.
+# A própria função valida o token com auth.getUser() e exige coordenadora ativa.
+verify_jwt = false

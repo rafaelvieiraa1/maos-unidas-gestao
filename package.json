@@ -1,0 +1,52 @@
+{
+  "name": "maos-unidas-gestao",
+  "version": "1.0.0",
+  "scripts": {
+    "env": "node scripts/gerar-env.mjs",
+    "prestart": "npm run env",
+    "start": "ng serve",
+    "prebuild": "npm run env",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "pretest": "npm run env",
+    "test": "ng test --watch=false",
+    "test:watch": "ng test",
+    "e2e": "npm run build && playwright test",
+    "servir:prod": "node scripts/servir-dist.mjs",
+    "auditoria": "npm audit --omit=dev"
+  },
+  "private": true,
+  "packageManager": "npm@11.19.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/service-worker": "^22.3.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "dexie": "^4.4.7",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.1.12",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.0.0",
+    "postcss": "^8.5.3",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "description": "MVP Mãos Unidas Gestão — PWA offline-first para cestas básicas, estoque FEFO e escala de voluntários (ODS 2).",
+  "engines": {
+    "node": ">=22"
+  }
+}

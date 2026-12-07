@@ -1,0 +1,198 @@
+@import 'tailwindcss';
+
+/*
+ * Mãos Unidas Gestão — estilos globais (mobile-first, WCAG AA).
+ * Todas as combinações de cor abaixo têm contraste ≥ 4,5:1 para texto
+ * e ≥ 3:1 para bordas/ícones (ver docs/ACESSIBILIDADE.md).
+ */
+
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+
+  --color-marca-50: #eff6ff;
+  --color-marca-100: #dbeafe;
+  --color-marca-700: #1d4ed8; /* branco sobre ela: 6,7:1 */
+  --color-marca-800: #1e40af;
+  --color-marca-900: #1e3a8a;
+
+  --color-sucesso-fundo: #dcfce7;
+  --color-sucesso-borda: #15803d;
+  --color-sucesso-texto: #14532d;
+
+  --color-atencao-fundo: #fef3c7;
+  --color-atencao-borda: #b45309;
+  --color-atencao-texto: #78350f;
+
+  --color-perigo-fundo: #fee2e2;
+  --color-perigo-borda: #b91c1c;
+  --color-perigo-texto: #7f1d1d;
+
+  --color-info-fundo: #dbeafe;
+  --color-info-borda: #1d4ed8;
+  --color-info-texto: #1e3a8a;
+
+  --color-neutro-fundo: #f3f4f6;
+  --color-neutro-borda: #6b7280;
+  --color-neutro-texto: #1f2937;
+}
+
+@layer base {
+  html {
+    /* Base 16px — respeita o tamanho de fonte escolhido no celular e o zoom de 200%. */
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-base leading-relaxed text-gray-900 antialiased;
+    min-height: 100dvh;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply leading-tight font-bold text-gray-900;
+  }
+
+  /* Foco visível de alto contraste (contorno escuro + halo claro) em qualquer fundo. */
+  :focus-visible {
+    outline: 3px solid #111827;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px #fde68a;
+    border-radius: 0.5rem;
+  }
+
+  [tabindex='-1']:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  /* Evita estouro horizontal no zoom de 200% (fieldset tem largura mínima = conteúdo). */
+  fieldset {
+    min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Botões: altura mínima 48–56px e área de toque ampla. */
+@utility botao {
+  @apply inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 px-5 py-3 text-center text-base font-semibold transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@layer components {
+  .conteiner-pagina {
+    @apply mx-auto w-full max-w-2xl px-4 pt-4 pb-10;
+  }
+
+  .botao-primario {
+    @apply botao border-marca-700 bg-marca-700 text-white hover:border-marca-800 hover:bg-marca-800;
+  }
+
+  .botao-secundario {
+    @apply botao border-marca-700 bg-white text-marca-800 hover:bg-marca-50;
+  }
+
+  .botao-perigo {
+    @apply botao border-perigo-borda bg-white text-perigo-texto hover:bg-perigo-fundo;
+  }
+
+  .botao-sucesso {
+    @apply botao border-sucesso-borda bg-sucesso-borda text-white hover:bg-sucesso-texto;
+  }
+
+  /* Depois das variantes para prevalecer sobre a altura padrão. */
+  .botao-grande {
+    @apply min-h-14 text-lg;
+  }
+
+  .botao-compacto {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border-2 border-gray-500 bg-white px-4 py-2 text-base font-semibold text-gray-900 hover:bg-gray-100;
+  }
+
+  .cartao {
+    @apply rounded-2xl border border-gray-300 bg-white p-4 shadow-sm;
+  }
+
+  .rotulo {
+    @apply mb-1.5 block text-base font-semibold text-gray-900;
+  }
+
+  .dica {
+    @apply mt-1 text-sm text-gray-700;
+  }
+
+  .campo {
+    @apply block min-h-12 w-full rounded-xl border-2 border-gray-500 bg-white px-4 py-3 text-base text-gray-900 placeholder:text-gray-600 focus:border-marca-700;
+  }
+
+  .campo[aria-invalid='true'] {
+    @apply border-perigo-borda;
+  }
+
+  .erro-campo {
+    @apply mt-1.5 flex items-start gap-1.5 text-base font-medium text-perigo-texto;
+  }
+
+  .titulo-secao {
+    @apply text-xl font-bold text-gray-900;
+  }
+
+  .link-voltar {
+    @apply inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-base font-semibold text-marca-800 underline-offset-4 hover:underline;
+  }
+
+  .opcao-radio {
+    @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-gray-400 bg-white px-4 py-3 text-base font-medium has-[:checked]:border-marca-700 has-[:checked]:bg-marca-50;
+  }
+
+  .opcao-radio input {
+    @apply size-5 shrink-0 accent-marca-700;
+  }
+}
+
+@utility sr-only-focavel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+
+  &:focus {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    width: auto;
+    height: auto;
+    padding: 0.75rem 1rem;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    background: #fff;
+    color: #111827;
+    font-weight: 700;
+  }
+}
