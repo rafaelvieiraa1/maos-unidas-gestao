@@ -670,9 +670,9 @@ export class SobrePage {
       numero: 1,
       titulo: 'Busque a família',
       texto:
-        'Por nome ou parte do CPF, sem se preocupar com acentos. O selo já mostra quem está apta e quem retirou há pouco.',
+        'Por nome ou parte do CPF, sem se preocupar com acentos. O selo já avisa quem está apta e quem já recebeu a cesta do mês.',
       imagem: 'sobre/tela-busca.webp',
-      alt: 'Tela Registrar Entrega de Cesta com o campo de busca e dois cartões: Maria José da Conceição com Status Ativa e Severina Oliveira Santos com Última entrega em 04/12/2026.',
+      alt: 'Tela Registrar Entrega de Cesta com o campo de busca e dois cartões: Maria José da Conceição com Status Ativa e Severina Oliveira Santos com o aviso Já recebeu a cesta de Dezembro/2026.',
     },
     {
       numero: 2,

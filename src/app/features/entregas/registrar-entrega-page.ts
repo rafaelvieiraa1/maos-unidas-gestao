@@ -4,7 +4,7 @@ import type { Familia } from '../../core/models';
 import { MAXIMO_CARACTERES_OBSERVACAO } from '../../core/services/entrega.regras';
 import { EntregaService } from '../../core/services/entrega.service';
 import { FamiliaService } from '../../core/services/familia.service';
-import { formatarDataBr } from '../../core/utils/datas';
+import { formatarDataBr, nomeMesAno, proximoMesReferencia } from '../../core/utils/datas';
 import { contemHtml, pluralizar } from '../../core/utils/texto';
 import { CabecalhoPagina } from '../../shared/components/cabecalho-pagina';
 import { Icone } from '../../shared/components/icone';
@@ -65,11 +65,11 @@ const LIMITE_RESULTADOS = 50;
               @if (f.status !== 'ativo') {
                 <app-selo-status tipo="neutro" icone="bloqueado" texto="Status: Inativa" />
               } @else if (atendidaNoMes(f.id)) {
+                <!-- Validação com usuária: só "Última entrega" não deixava claro que a família já tinha recebido no mês. -->
                 <app-selo-status
-                  tipo="atencao"
-                  icone="relogio"
-                  [texto]="'Última entrega: ' + ultimaEntrega(f.id)"
-                  prefixoLeitor="Já atendida neste mês"
+                  tipo="perigo"
+                  icone="bloqueado"
+                  [texto]="'Já recebeu a cesta de ' + mesUltimaEntrega(f.id) + ' (' + ultimaEntrega(f.id) + ')'"
                 />
               } @else {
                 <app-selo-status tipo="sucesso" texto="Status: Ativa" />
@@ -108,8 +108,15 @@ const LIMITE_RESULTADOS = 50;
               <app-icone nome="bloqueado" /> Cadastro inativo: a entrega será bloqueada.
             </p>
           } @else if (atendidaNoMes(f.id)) {
-            <p class="mt-3 flex gap-2 font-semibold text-atencao-texto">
-              <app-icone nome="atencao" /> Esta família já retirou cesta neste mês ({{ ultimaEntrega(f.id) }}).
+            <p
+              id="aviso-bloqueio"
+              class="mt-3 flex gap-2 rounded-xl border-2 border-perigo-borda bg-perigo-fundo p-3 font-semibold text-perigo-texto"
+            >
+              <app-icone nome="bloqueado" />
+              <span class="min-w-0">
+                Não entregue a cesta: esta família já recebeu a de {{ mesUltimaEntrega(f.id) }} em {{ ultimaEntrega(f.id) }}.
+                Próxima retirada a partir de {{ proximaRetirada(f.id) }}.
+              </span>
             </p>
           }
 
@@ -128,9 +135,13 @@ const LIMITE_RESULTADOS = 50;
             {{ observacaoInvalida() ? 'Não use os sinais < ou >.' : 'Ex.: retirada por familiar autorizado.' }}
           </p>
 
+          <!-- Família bloqueada: o botão perde o destaque (o sistema ainda confirma o bloqueio na Tela 3). -->
           <button
             type="button"
-            class="botao-primario botao-grande mt-4"
+            class="botao-grande mt-4"
+            [class.botao-primario]="podeReceber(f)"
+            [class.botao-secundario]="!podeReceber(f)"
+            [attr.aria-describedby]="atendidaNoMes(f.id) ? 'aviso-bloqueio' : null"
             [disabled]="registrando() || observacaoInvalida()"
             (click)="confirmar(f)"
           >
@@ -173,6 +184,20 @@ export class RegistrarEntregaPage {
 
   protected atendidaNoMes(familiaId: string): boolean {
     return this.entregas.jaAtendidaNoMes(familiaId);
+  }
+
+  protected podeReceber(f: Familia): boolean {
+    return f.status === 'ativo' && !this.atendidaNoMes(f.id);
+  }
+
+  protected mesUltimaEntrega(familiaId: string): string {
+    const e = this.entregas.ultimaEntregaPorFamilia().get(familiaId);
+    return e ? nomeMesAno(e.mes_referencia) : '';
+  }
+
+  protected proximaRetirada(familiaId: string): string {
+    const e = this.entregas.ultimaEntregaPorFamilia().get(familiaId);
+    return e ? nomeMesAno(proximoMesReferencia(e.mes_referencia)) : '';
   }
 
   protected ultimaEntrega(familiaId: string): string {

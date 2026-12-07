@@ -13,6 +13,8 @@ interface CartaoResultado {
   titulo: string;
   detalhe: string;
   complemento: string;
+  /** Explica o "Salvo offline" (validação com usuária: "isso sobe sozinho depois?"). */
+  nota: string;
 }
 
 function descreverResultado(r: ResultadoEntrega, sincronizado: boolean): CartaoResultado {
@@ -22,6 +24,7 @@ function descreverResultado(r: ResultadoEntrega, sincronizado: boolean): CartaoR
       titulo: 'Cesta Registrada com Sucesso',
       detalhe: `${r.familia.nome_responsavel} — ${formatarDataBr(r.entrega.data_entrega)} (${sincronizado ? 'Sincronizado com a nuvem' : 'Salvo offline'})`,
       complemento: `Próxima retirada liberada a partir de ${nomeMesAno(proximoMesReferencia(r.entrega.mes_referencia))}.`,
+      nota: sincronizado ? '' : 'Fica guardado neste aparelho e é enviado sozinho para a nuvem quando a internet voltar.',
     };
   }
   const nome = r.familia?.nome_responsavel ?? 'Família';
@@ -32,6 +35,7 @@ function descreverResultado(r: ResultadoEntrega, sincronizado: boolean): CartaoR
         titulo: 'Entrega Bloqueada: família já retirou cesta neste mês',
         detalhe: `${nome} já recebeu cesta em ${nomeMesAno(r.entregaExistente?.mes_referencia ?? '')}`,
         complemento: r.entregaExistente ? `Última entrega: ${formatarDataBr(r.entregaExistente.data_entrega)}.` : '',
+        nota: '',
       };
     case 'familia_inativa':
       return {
@@ -39,6 +43,7 @@ function descreverResultado(r: ResultadoEntrega, sincronizado: boolean): CartaoR
         titulo: 'Entrega Bloqueada: cadastro da família está inativo',
         detalhe: `${nome} está com o cadastro inativo.`,
         complemento: 'Procure a coordenação para reativar o cadastro.',
+        nota: '',
       };
     default:
       return {
@@ -46,6 +51,7 @@ function descreverResultado(r: ResultadoEntrega, sincronizado: boolean): CartaoR
         titulo: 'Entrega Bloqueada: família não encontrada',
         detalhe: 'O cadastro desta família não foi encontrado neste aparelho.',
         complemento: 'Volte e busque a família novamente.',
+        nota: '',
       };
   }
 }
@@ -68,6 +74,12 @@ function descreverResultado(r: ResultadoEntrega, sincronizado: boolean): CartaoR
                 <h2 class="text-xl text-sucesso-texto">{{ c.titulo }}</h2>
                 <p class="mt-1 text-lg font-semibold">{{ c.detalhe }}</p>
                 <p class="mt-1 text-base">{{ c.complemento }}</p>
+                @if (c.nota) {
+                  <p class="mt-2 flex gap-1.5 text-base">
+                    <app-icone nome="sincronizando" tamanho="p" class="mt-0.5" />
+                    <span class="min-w-0">{{ c.nota }}</span>
+                  </p>
+                }
               </div>
             </div>
           </section>
