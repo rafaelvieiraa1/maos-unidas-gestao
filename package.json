@@ -13,7 +13,8 @@
     "test:watch": "ng test",
     "e2e": "npm run build && playwright test",
     "servir:prod": "node scripts/servir-dist.mjs",
-    "auditoria": "npm audit --omit=dev"
+    "auditoria": "npm audit --omit=dev",
+    "test:coverage": "ng test --watch=false --coverage"
   },
   "private": true,
   "packageManager": "npm@11.19.0",
@@ -37,6 +38,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.0",
     "postcss": "^8.5.3",

@@ -10,7 +10,13 @@ import {
 
 const HOJE = '2026-12-06';
 
-function lote(id: string, nome: string, validade: string, entrada = '2026-11-26', qtd = 10): LoteEstoque {
+function lote(
+  id: string,
+  nome: string,
+  validade: string,
+  entrada = '2026-11-26',
+  qtd = 10,
+): LoteEstoque {
   return {
     id,
     nome_item: nome,

@@ -53,23 +53,32 @@ describe('Segurança (OWASP)', () => {
     expect(contemHtml('<script>alert(1)</script>')).toBe(true);
     expect(contemHtml('Maria <b>')).toBe(true);
     expect(contemHtml('Maria José da Conceição')).toBe(false);
-    expect(Validadores.semHtml(new FormControl('<img src=x onerror=alert(1)>'))).toEqual({ html: true });
+    expect(Validadores.semHtml(new FormControl('<img src=x onerror=alert(1)>'))).toEqual({
+      html: true,
+    });
     expect(Validadores.semHtml(new FormControl('Feijão Carioca'))).toBeNull();
   });
 
   it('A05 — converte erros técnicos em mensagens amigáveis sem detalhes internos', () => {
-    const tecnico = { code: '23505', message: 'duplicate key value violates unique constraint "familias_documento_cpf_hash_key"' };
+    const tecnico = {
+      code: '23505',
+      message: 'duplicate key value violates unique constraint "familias_documento_cpf_hash_key"',
+    };
     const msg = mensagemAmigavel(tecnico);
     expect(msg).toBe('Este registro já existe.');
     expect(msg).not.toContain('familias');
     expect(mensagemAmigavel(new TypeError('Failed to fetch'))).toContain('Sem conexão');
-    expect(mensagemAmigavel({ message: 'new row violates row-level security policy for table "entregas_cestas"' })).toBe(
-      'Você não tem permissão para esta ação.',
-    );
+    expect(
+      mensagemAmigavel({
+        message: 'new row violates row-level security policy for table "entregas_cestas"',
+      }),
+    ).toBe('Você não tem permissão para esta ação.');
     expect(mensagemAmigavel(new Error('stack trace qualquer em at Object.<anonymous>'))).toBe(
       'Algo deu errado. Tente novamente em instantes.',
     );
-    expect(mensagemAmigavel(new ErroNegocio('x', 'Mensagem de negócio'))).toBe('Mensagem de negócio');
+    expect(mensagemAmigavel(new ErroNegocio('x', 'Mensagem de negócio'))).toBe(
+      'Mensagem de negócio',
+    );
     expect(ehErroDeRede(new TypeError('Failed to fetch'))).toBe(true);
   });
 
@@ -86,6 +95,8 @@ describe('Segurança (OWASP)', () => {
 
   it('usa modo demonstração sem variáveis e modo nuvem com elas', () => {
     expect(criarConfiguracao({ supabaseUrl: '', supabaseAnonKey: '' }).modo).toBe('demonstracao');
-    expect(criarConfiguracao({ supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'anon' }).modo).toBe('nuvem');
+    expect(
+      criarConfiguracao({ supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'anon' }).modo,
+    ).toBe('nuvem');
   });
 });

@@ -80,6 +80,14 @@
           "options": {
             "setupFiles": [
               "src/test-setup.ts"
+            ],
+            "coverageInclude": [
+              "src/app/core/**/*.ts",
+              "src/app/shared/validators/**/*.ts"
+            ],
+            "coverageExclude": [
+              "**/*.spec.ts",
+              "src/testing/**"
             ]
           }
         }
