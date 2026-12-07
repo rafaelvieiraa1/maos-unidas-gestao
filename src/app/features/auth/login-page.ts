@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { caminhoInternoSeguro } from '../../core/auth/guards';
 import { CREDENCIAIS_DEMONSTRACAO } from '../../core/data/seed/dados-demonstracao';
@@ -11,7 +11,7 @@ import { Icone } from '../../shared/components/icone';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, ErroCampo, Icone],
+  imports: [ReactiveFormsModule, RouterLink, ErroCampo, Icone],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="conteiner-pagina flex min-h-dvh flex-col justify-center">
@@ -112,6 +112,10 @@ import { Icone } from '../../shared/components/icone';
           </p>
         </section>
       }
+
+      <a routerLink="/sobre" class="link-voltar mx-auto mt-6 justify-center">
+        <app-icone nome="info" tamanho="p" /> Conheça o projeto
+      </a>
     </div>
   `,
 })

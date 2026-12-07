@@ -53,6 +53,7 @@ Passo a passo completo, incluindo ajustes de segurança do Auth: **[docs/IMPLANT
 
 | Tela                                    | Rota                  | Requisito          |
 | --------------------------------------- | --------------------- | ------------------ |
+| Apresentação pública do projeto (sem login) | `/sobre`          | —                  |
 | Login                                   | `/login`              | RNF01              |
 | **Tela 1** — Início (selo de conexão, escala do dia, menu) | `/`    | RF04, RNF03        |
 | **Tela 2** — Registrar Entrega de Cesta  | `/entregas/nova`      | RF01, RF02         |

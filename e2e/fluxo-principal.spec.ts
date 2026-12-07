@@ -42,6 +42,33 @@ test('sem login, qualquer tela redireciona para o login', async ({ page }) => {
   await verificarAcessibilidade(page, 'Login');
 });
 
+test('apresentação pública (/sobre): sem login, acessível e leva à demonstração', async ({ page }) => {
+  await page.goto('/sobre');
+  await expect(page).toHaveURL(/\/sobre$/);
+  await expect(page.getByRole('heading', { level: 1, name: /A cesta certa, para a família certa/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ver o código/ })).toHaveAttribute('href', 'https://github.com/rafaelvieiraa1/maos-unidas-gestao');
+  await verificarAcessibilidade(page, 'Sobre');
+
+  // Passo 3: alterna entre a entrega aprovada e a bloqueada (só a tela visível é anunciada).
+  await expect(page.getByRole('img', { name: /Resultado aprovado/ })).toBeAttached();
+  await page.getByRole('button', { name: 'Bloqueada' }).click();
+  await expect(page.getByRole('button', { name: 'Bloqueada' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('img', { name: /Resultado bloqueado/ })).toBeAttached();
+  await expect(page.getByRole('img', { name: /Resultado aprovado/ })).toHaveCount(0);
+
+  // Demonstração de "nada depende só da cor".
+  await page.getByRole('button', { name: 'Ver em tons de cinza' }).click();
+  await expect(page.getByRole('button', { name: 'Ver com cores' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/Mesmo sem cor: octógono = crítico/)).toBeVisible();
+  await verificarAcessibilidade(page, 'Sobre (interações)');
+
+  // Chamada principal → login (modo demonstração) → volta pelo link "Conheça o projeto".
+  await page.getByRole('link', { name: 'Testar a demonstração' }).first().click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole('link', { name: 'Conheça o projeto' }).click();
+  await expect(page).toHaveURL(/\/sobre$/);
+});
+
 test('credenciais erradas mostram mensagem amigável', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('E-mail').fill('ana.paula@maosunidas.example');
@@ -264,7 +291,7 @@ test('funciona offline depois do primeiro acesso (PWA)', async ({ page, context 
 test('zoom de 200% (390px → 195px CSS) sem rolagem horizontal (RNF04)', async ({ page }) => {
   await entrarComo(page, 'Ana Paula Silva (Coordenadora)');
   await page.setViewportSize({ width: 195, height: 422 });
-  const rotas = ['/', '/entregas/nova', '/entregas/resultado', '/estoque', '/estoque/novo-lote', '/escala', '/escala/novo-turno', '/familias', '/familias/nova', '/voluntarios'];
+  const rotas = ['/sobre', '/', '/entregas/nova', '/entregas/resultado', '/estoque', '/estoque/novo-lote', '/escala', '/escala/novo-turno', '/familias', '/familias/nova', '/voluntarios'];
   for (const rota of rotas) {
     await page.goto(rota);
     await expect(page.locator('#conteudo h1')).toBeAttached();
@@ -278,7 +305,7 @@ test('zoom de 200% (390px → 195px CSS) sem rolagem horizontal (RNF04)', async 
 
 test('áreas de toque dos botões têm pelo menos 44x44px (RNF04)', async ({ page }) => {
   await entrarComo(page, 'Ana Paula Silva (Coordenadora)');
-  for (const rota of ['/', '/entregas/nova', '/estoque', '/escala']) {
+  for (const rota of ['/sobre', '/', '/entregas/nova', '/estoque', '/escala']) {
     await page.goto(rota);
     await expect(page.locator('#conteudo h1')).toBeAttached();
     const pequenos = await page.evaluate(() =>

@@ -3,7 +3,7 @@ import { autenticadoGuard, coordenadoraGuard, visitanteGuard } from './core/auth
 
 /**
  * Rotas com carregamento sob demanda (lazy) — o pacote inicial fica pequeno (TTI ≤ 2,5 s).
- * Todas as telas, exceto o login, exigem autenticação (OWASP A01).
+ * Todas as telas, exceto o login e a apresentação pública (/sobre), exigem autenticação (OWASP A01).
  */
 export const routes: Routes = [
   {
@@ -11,6 +11,12 @@ export const routes: Routes = [
     title: 'Entrar',
     canActivate: [visitanteGuard],
     loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    // Página pública de apresentação do projeto (não exige login).
+    path: 'sobre',
+    title: 'Sobre o projeto',
+    loadComponent: () => import('./features/sobre/sobre-page').then((m) => m.SobrePage),
   },
   {
     path: '',
