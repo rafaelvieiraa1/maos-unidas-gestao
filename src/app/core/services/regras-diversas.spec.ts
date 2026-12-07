@@ -4,14 +4,16 @@ import { agruparTurnos, grupoEmDestaque, situacaoEquipe } from './escala.regras'
 import { buscarFamilias } from './familia.regras';
 import { descreverSelo } from './sincronizacao.service';
 
-function familia(id: string, nome: string, cpf: string, status: Familia['status'] = 'ativo'): Familia {
+function familia(
+  id: string,
+  nome: string,
+  cpf: string,
+  status: Familia['status'] = 'ativo',
+): Familia {
   return {
     id,
     nome_responsavel: nome,
-    nome_busca: nome
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase(),
+    nome_busca: nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(),
     documento_cpf: cpf,
     documento_cpf_hash: id,
     telefone_contato: null,
@@ -24,7 +26,12 @@ function familia(id: string, nome: string, cpf: string, status: Familia['status'
   };
 }
 
-function entrega(id: string, familiaId: string, data: string, conflito: string | null = null): EntregaCesta {
+function entrega(
+  id: string,
+  familiaId: string,
+  data: string,
+  conflito: string | null = null,
+): EntregaCesta {
   return {
     id,
     familia_id: familiaId,
@@ -47,8 +54,14 @@ describe('Trava mensal (RF02)', () => {
       apta: false,
       motivo: 'ja_atendida',
     });
-    expect(verificarElegibilidade({ status: 'inativo' }, undefined)).toEqual({ apta: false, motivo: 'familia_inativa' });
-    expect(verificarElegibilidade(null, undefined)).toEqual({ apta: false, motivo: 'familia_inexistente' });
+    expect(verificarElegibilidade({ status: 'inativo' }, undefined)).toEqual({
+      apta: false,
+      motivo: 'familia_inativa',
+    });
+    expect(verificarElegibilidade(null, undefined)).toEqual({
+      apta: false,
+      motivo: 'familia_inexistente',
+    });
   });
 
   it('considera a última entrega válida de cada família (ignora conflitos)', () => {
@@ -93,7 +106,13 @@ describe('Escala (RF04)', () => {
     ativo: true,
     sincronizado: true,
   }));
-  const turno = (id: string, vol: string, data: string, periodo: TurnoVoluntario['periodo'], conf: TurnoVoluntario['confirmacao_presenca']): TurnoVoluntario => ({
+  const turno = (
+    id: string,
+    vol: string,
+    data: string,
+    periodo: TurnoVoluntario['periodo'],
+    conf: TurnoVoluntario['confirmacao_presenca'],
+  ): TurnoVoluntario => ({
     id,
     voluntario_id: vol,
     data_turno: data,
@@ -122,13 +141,25 @@ describe('Escala (RF04)', () => {
       voluntarios,
     );
     expect(grupos.map((g) => g.periodo)).toEqual(['manha', 'tarde']);
-    expect(grupos[0]).toMatchObject({ confirmados: 1, pendentes: 1, ausentes: 1, situacao: 'falta' });
-    expect(grupos[0].escalados.map((e) => e.nome_voluntario)).toEqual(['Pessoa B', 'Pessoa C', 'Pessoa D']);
+    expect(grupos[0]).toMatchObject({
+      confirmados: 1,
+      pendentes: 1,
+      ausentes: 1,
+      situacao: 'falta',
+    });
+    expect(grupos[0].escalados.map((e) => e.nome_voluntario)).toEqual([
+      'Pessoa B',
+      'Pessoa C',
+      'Pessoa D',
+    ]);
   });
 
   it('destaca o próximo turno do usuário', () => {
     const grupos = agruparTurnos(
-      [turno('1', 'a', '2026-12-12', 'manha', 'confirmado'), turno('2', 'b', '2026-12-19', 'manha', 'pendente')],
+      [
+        turno('1', 'a', '2026-12-12', 'manha', 'confirmado'),
+        turno('2', 'b', '2026-12-19', 'manha', 'pendente'),
+      ],
       voluntarios,
     );
     expect(grupoEmDestaque(grupos, 'b', '2026-12-06')?.data_turno).toBe('2026-12-19');
@@ -139,14 +170,27 @@ describe('Escala (RF04)', () => {
 
 describe('Selo multimodal de conexão (Tela 1)', () => {
   it('exibe o texto da especificação no modo offline', () => {
-    expect(descreverSelo('offline', false, 2).texto).toBe('Modo Offline Ativo — 2 registros aguardando sincronização');
-    expect(descreverSelo('desabilitado', true, 1).texto).toBe('Modo Offline Ativo — 1 registro aguardando sincronização');
-    expect(descreverSelo('offline', false, 2)).toMatchObject({ tipo: 'atencao', icone: 'sem-sinal' });
+    expect(descreverSelo('offline', false, 2).texto).toBe(
+      'Modo Offline Ativo — 2 registros aguardando sincronização',
+    );
+    expect(descreverSelo('desabilitado', true, 1).texto).toBe(
+      'Modo Offline Ativo — 1 registro aguardando sincronização',
+    );
+    expect(descreverSelo('offline', false, 2)).toMatchObject({
+      tipo: 'atencao',
+      icone: 'sem-sinal',
+    });
   });
 
   it('indica sincronizado, pendente, erro e sessão expirada', () => {
-    expect(descreverSelo('ocioso', true, 0)).toMatchObject({ tipo: 'sucesso', texto: 'Online — todos os registros sincronizados' });
-    expect(descreverSelo('ocioso', true, 3)).toMatchObject({ tipo: 'atencao', podeSincronizar: true });
+    expect(descreverSelo('ocioso', true, 0)).toMatchObject({
+      tipo: 'sucesso',
+      texto: 'Online — todos os registros sincronizados',
+    });
+    expect(descreverSelo('ocioso', true, 3)).toMatchObject({
+      tipo: 'atencao',
+      podeSincronizar: true,
+    });
     expect(descreverSelo('erro', true, 1)).toMatchObject({ tipo: 'perigo', podeSincronizar: true });
     expect(descreverSelo('sessao_expirada', true, 1)).toMatchObject({ precisaEntrar: true });
   });

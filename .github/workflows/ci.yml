@@ -40,8 +40,17 @@ jobs:
       - name: Auditoria de dependências de produção
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Testes unitários e de integração
-        run: npm test
+      - name: Testes unitários e de integração (com cobertura)
+        run: npm test -- --coverage
+
+      - name: Guardar o relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Build de produção
         run: npm run build
