@@ -1,0 +1,99 @@
+# Monitoramento pós-lançamento: verifica a cada 10 minutos se o MVP em produção está no ar.
+# - Front-end (Vercel): página inicial, /sobre, pacote do app, service worker e cabeçalhos de segurança.
+# - Back-end (Supabase): saúde do serviço de autenticação (/auth/v1/health).
+# Quando algo cai (status DOWN) o workflow fica vermelho — o GitHub envia e-mail — e uma issue
+# "🔴 Produção fora do ar (DOWN)" é aberta. Quando volta (UP), a issue recebe o registro e é fechada.
+# O resumo de cada execução (tabela com status, código HTTP e tempo de resposta) fica na aba Actions.
+name: Monitoramento
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      simular_queda:
+        description: 'Simular uma queda (aponta para um endereço inexistente) para testar o alerta'
+        type: boolean
+        default: false
+
+concurrency:
+  group: monitoramento
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  URL_PRODUCAO: https://maos-unidas-gestao.vercel.app
+  URL_QUEDA_SIMULADA: https://maos-unidas-gestao-queda-simulada.vercel.app
+
+jobs:
+  verificar:
+    name: Produção no ar?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/verificar-producao.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Verificar front-end, back-end e PWA
+        id: verificacao
+        continue-on-error: true
+        env:
+          SIMULAR: ${{ inputs.simular_queda == true }}
+        run: |
+          alvo="$URL_PRODUCAO"
+          if [ "$SIMULAR" = "true" ]; then alvo="$URL_QUEDA_SIMULADA"; fi
+          bash scripts/verificar-producao.sh "$alvo"
+
+      - name: Abrir ou fechar o alerta (issue)
+        uses: actions/github-script@v7
+        env:
+          RESULTADO: ${{ steps.verificacao.outcome }}
+          RESUMO: ${{ steps.verificacao.outputs.resumo }}
+          SIMULAR: ${{ inputs.simular_queda == true }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const fora = process.env.RESULTADO !== 'success';
+            const simulacao = process.env.SIMULAR === 'true';
+            const execucao = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const resumo = process.env.RESUMO || '_Sem resumo: a verificação não chegou a rodar._';
+            const prefixo = '🔴 Produção fora do ar (DOWN)';
+
+            const abertas = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', per_page: 100 });
+            const alerta = abertas.find((i) => !i.pull_request && i.user?.login === 'github-actions[bot]' && i.title.startsWith(prefixo));
+
+            if (fora && !alerta) {
+              const { data } = await github.rest.issues.create({
+                owner, repo,
+                title: simulacao ? `${prefixo} — simulação de teste do alerta` : prefixo,
+                body: [
+                  simulacao ? '> ⚠️ **Simulação:** a verificação foi apontada de propósito para um endereço inexistente para testar o alerta. A produção não foi afetada.\n' : '',
+                  resumo,
+                  '',
+                  `**Execução:** ${execucao}`,
+                  '',
+                  'Esta issue será fechada automaticamente quando a próxima verificação encontrar o sistema no ar (UP).',
+                ].join('\n'),
+              });
+              core.notice(`Alerta aberto: ${data.html_url}`);
+            } else if (fora && alerta) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: alerta.number, body: `Ainda fora do ar.\n\n${resumo}\n\n**Execução:** ${execucao}` });
+              core.notice(`Alerta atualizado: ${alerta.html_url}`);
+            } else if (!fora && alerta) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: alerta.number, body: `🟢 **Voltou ao ar (UP).**\n\n${resumo}\n\n**Execução:** ${execucao}` });
+              await github.rest.issues.update({ owner, repo, issue_number: alerta.number, state: 'closed', state_reason: 'completed' });
+              core.notice(`Alerta fechado: ${alerta.html_url}`);
+            } else {
+              core.notice('Produção no ar (UP). Nenhum alerta aberto.');
+            }
+
+      - name: Falhar a execução quando estiver DOWN (dispara o e-mail do GitHub)
+        if: steps.verificacao.outcome != 'success'
+        run: |
+          echo "::error::Produção fora do ar (DOWN). Veja o resumo desta execução e a issue de alerta."
+          exit 1
