@@ -1,6 +1,7 @@
 # Mãos Unidas Gestão
 
 [![CI](https://github.com/rafaelvieiraa1/maos-unidas-gestao/actions/workflows/ci.yml/badge.svg)](https://github.com/rafaelvieiraa1/maos-unidas-gestao/actions/workflows/ci.yml)
+[![Monitoramento](https://github.com/rafaelvieiraa1/maos-unidas-gestao/actions/workflows/monitoramento.yml/badge.svg)](https://github.com/rafaelvieiraa1/maos-unidas-gestao/actions/workflows/monitoramento.yml)
 
 PWA **offline-first** para o **Instituto Mãos Unidas do Bairro** (Mangabeira, João Pessoa – PB), que atende cerca de
 120 famílias com cestas básicas. Alinhado ao **ODS 2 (Fome Zero)**: Meta 2.1 (acesso a alimentos) e Meta 12.3
@@ -128,6 +129,30 @@ O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo P
 | E2E | `npm run e2e` — Playwright no Chrome (390×844) com axe WCAG 2.1 AA |
 
 Nenhum segredo é usado: sem variáveis do Supabase o app é gerado em Modo Demonstração.
+
+## Monitoramento de produção
+
+Produção: **<https://maos-unidas-gestao.vercel.app>** (apresentação pública em [`/sobre`](https://maos-unidas-gestao.vercel.app/sobre)).
+
+O workflow [`.github/workflows/monitoramento.yml`](.github/workflows/monitoramento.yml) roda **a cada 10 minutos**
+(e sob demanda) o script [`scripts/verificar-producao.sh`](scripts/verificar-producao.sh), que verifica:
+
+| Verificação | Critério de UP |
+| --- | --- |
+| Front-end (Vercel): `/` e `/sobre` | HTTP 200 com o HTML do app |
+| Pacote do app (`main-*.js`) | HTTP 200 |
+| PWA: `ngsw.json` | manifesto do service worker válido |
+| Segurança | cabeçalhos CSP e HSTS presentes |
+| Back-end (Supabase Auth): `/auth/v1/health` | HTTP 200 |
+
+Cada verificação tem 3 tentativas (15 s de intervalo) e falha se a resposta passar de 10 s. Se algo cair (**DOWN**):
+a execução fica vermelha (o GitHub envia e-mail) e é aberta a issue **"🔴 Produção fora do ar (DOWN)"** com a
+tabela do que falhou. Quando a produção volta (**UP**), a próxima execução comenta na issue e a fecha. Para testar
+o alerta: *Actions → Monitoramento → Run workflow → Simular uma queda*.
+
+```bash
+bash scripts/verificar-producao.sh            # verifica a produção daqui do terminal
+```
 
 ## Resultados de verificação (06/12/2026)
 
