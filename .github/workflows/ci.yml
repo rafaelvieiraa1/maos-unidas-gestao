@@ -1,0 +1,93 @@
+# Integração Contínua do Mãos Unidas Gestão.
+# Roda a cada Pull Request e a cada push na main: testes unitários/integração,
+# build de produção, testes do banco (PostgreSQL 16) e testes ponta a ponta com acessibilidade.
+# Sem segredos: sem SUPABASE_URL/SUPABASE_ANON_KEY o app é gerado em Modo Demonstração.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  TZ: America/Fortaleza
+
+jobs:
+  testes-e-build:
+    name: Testes (Vitest) + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Auditoria de dependências de produção
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Testes unitários e de integração
+        run: npm test
+
+      - name: Build de produção
+        run: npm run build
+
+      - name: Guardar o build
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-producao
+          path: dist/maos-unidas-gestao/browser
+          retention-days: 7
+
+  banco:
+    name: Testes do banco (PostgreSQL 16 + RLS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migração + regras, constraints e RLS
+        run: bash scripts/testar-banco.sh
+
+  e2e:
+    name: E2E (Playwright, celular 390x844 + axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: testes-e-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar o Google Chrome do Playwright
+        run: npx playwright install --with-deps chrome
+
+      - name: Build + testes ponta a ponta
+        run: npm run e2e
+
+      - name: Relatório em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-falhas
+          path: test-results
+          retention-days: 7
