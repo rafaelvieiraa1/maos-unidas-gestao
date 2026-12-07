@@ -1,5 +1,7 @@
 # Mãos Unidas Gestão
 
+[![CI](https://github.com/jeff-ao/maos-unidas-gestao/actions/workflows/ci.yml/badge.svg)](https://github.com/jeff-ao/maos-unidas-gestao/actions/workflows/ci.yml)
+
 PWA **offline-first** para o **Instituto Mãos Unidas do Bairro** (Mangabeira, João Pessoa – PB), que atende cerca de
 120 famílias com cestas básicas. Alinhado ao **ODS 2 (Fome Zero)**: Meta 2.1 (acesso a alimentos) e Meta 12.3
 (menos desperdício).
@@ -113,6 +115,18 @@ scripts/               gerar-env, servir-dist, testar-banco, semear-supabase
 | `npm run servir:prod`          | Serve o build com a mesma CSP/cabeçalhos da Vercel                            |
 | `bash scripts/testar-banco.sh` | Aplica a migração num PostgreSQL 16 (Docker) e testa RLS, trava mensal, FEFO  |
 | `npm run auditoria`            | `npm audit` das dependências de produção                                      |
+
+## Integração Contínua
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo Pull Request e push na `main`:
+
+| Job | O que faz |
+| --- | --- |
+| Testes (Vitest) + build | `npm ci`, `npm audit` (produção), `npm test` e `npm run build` |
+| Testes do banco | `scripts/testar-banco.sh` — migração + RLS/constraints num PostgreSQL 16 (Docker) |
+| E2E | `npm run e2e` — Playwright no Chrome (390×844) com axe WCAG 2.1 AA |
+
+Nenhum segredo é usado: sem variáveis do Supabase o app é gerado em Modo Demonstração.
 
 ## Resultados de verificação (06/12/2026)
 
