@@ -146,6 +146,8 @@ Executado no protótipo local (Modo Demonstração, viewport 390×844), em 06/12
 2. Explicar perto do "(Salvo offline)" que o envio acontece sozinho quando o sinal voltar (evidência [R] da Tarefa 2;
    tratar como sugestão até haver comportamento observado).
 
+> **Status (07/12/2026):** as duas melhorias foram implementadas antes da rodada 2 — ver seção 6.
+
 ## 5. Critérios de aceitação
 
 - **Critério 1 — taxa mínima de sucesso:** 100% (3 de 3 tarefas concluídas, no máximo 1 com ajuda N1/N2; N3 = falha).
@@ -154,3 +156,40 @@ Executado no protótipo local (Modo Demonstração, viewport 390×844), em 06/12
 - **Critério 3 — nota mínima:** 4.
 
 Textos completos dos campos: ver resposta da sessão de 06/12/2026 (plano de medição e regra integrada de decisão).
+
+## 6. Rodada 2 — reteste simulado (mock) após as correções
+
+Executado em 07/12/2026 no build de produção local (Modo Demonstração, viewport 390×844), com a persona
+**"P2 – Voluntário"** (Carlos Eduardo, conta fictícia de voluntário da demonstração). Isso cobre a limitação declarada
+na rodada 1, que só avaliou o perfil de coordenação. Mesmas 3 tarefas da seção 3; na Tarefa 3, a página inteira foi
+colocada em tons de cinza. Os tempos não foram cronometrados (execução conduzida pelo moderador no navegador).
+
+**Correções feitas a partir da rodada 1**
+
+| Evidência da rodada 1 | Correção no código / interface |
+| --- | --- |
+| [O] Tarefa 3: confirmou a entrega de Severina e só soube do bloqueio depois ("Se o cartão já dissesse 'já recebeu este mês', eu nem tentava.") | Cartão da busca passou de "Última entrega: 04/12/2026" para **"Já recebeu a cesta de Dezembro/2026 (dd/mm/aaaa)"**, em vermelho com ícone de bloqueio (círculo com ✕). Ao selecionar a família, aparece **"Não entregue a cesta: esta família já recebeu a de Dezembro/2026 em dd/mm/aaaa. Próxima retirada a partir de Janeiro/2027."**, ligado ao botão por `aria-describedby`, e o botão "Confirmar" perde o destaque azul. (`registrar-entrega-page.ts`) |
+| [R] Tarefa 2: "Só queria ter certeza de que isso sobe sozinho depois." | Tela de resultado ganhou a linha **"Fica guardado neste aparelho e é enviado sozinho para a nuvem quando a internet voltar."** enquanto a entrega não foi sincronizada. (`resultado-entrega-page.ts`) |
+
+Os testes E2E passaram a verificar o novo texto do cartão, o aviso antes de confirmar (inclusive no leitor de tela)
+e a explicação do envio automático.
+
+**Resultados da rodada 2**
+
+| Tarefa | Resultado | [O] Observado | [R] Relato (persona simulada) |
+| --- | --- | --- | --- |
+| 1 | **S** (N0) | Pela tela inicial, tocou em "Registrar Entrega de Cesta", digitou "maria jose" sem acento: "1 família encontrada", "Status: Ativa". | "Foi direto, o botão grande já é o da entrega." Facilidade 5. |
+| 2 | **S** (N0) | Selecionou o cartão e confirmou. Resultado: "Cesta Registrada com Sucesso — Maria José da Conceição — 07/12/2026 (Salvo offline)", "Próxima retirada liberada a partir de Janeiro/2027" e a nova linha sobre o envio automático. | "Agora diz que sobe sozinho, então não preciso voltar aqui depois." Facilidade 5. |
+| 3 | **S** (N0) | Buscou "719.302". Em tons de cinza, o cartão já mostrava "Já recebeu a cesta de Dezembro/2026 (05/12/2026)" com o ícone ✕; ao selecionar, apareceu o aviso "Não entregue a cesta…" e ele **não** tocou em Confirmar. Abriu "Estoque e Validades (FEFO)" e ordenou Leite em Pó → Feijão Carioca → Arroz Branco lendo "1º a sair". | "Nem precisei apertar, já estava escrito." Facilidade 5. |
+
+**Comparação:** a falha de percurso da Tarefa 3 (confirmar antes de saber do bloqueio) não se repetiu, e a dúvida
+sobre o envio offline passou a ser respondida na própria tela.
+
+**Novas oportunidades (para a próxima rodada):**
+
+1. Como o voluntário não chegou a confirmar, ele não passou pela Tela 3 e precisou abrir o Estoque para ver a ordem
+   FEFO. Avaliar mostrar os alertas FEFO também na Tela 2, junto ao aviso de bloqueio.
+2. O botão "Confirmar Entrega de Cesta" continua tocável para família bloqueada (o sistema confirma o bloqueio na
+   Tela 3). Avaliar trocar o texto para "Ver motivo do bloqueio" nesse caso.
+3. Repetir o roteiro com uma coordenadora e um voluntário **reais** do Instituto antes do piloto.
+

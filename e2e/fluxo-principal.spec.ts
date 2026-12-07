@@ -110,7 +110,8 @@ test('fluxo completo: Tela 1 → 2 → 3 (aprovada e bloqueada)', async ({ page 
   const severina = page.getByRole('button', { name: /Severina Oliveira Santos/ });
   await expect(severina).toContainText('CPF ***.719.302-**');
   await expect(severina).toContainText('Bancários (3 moradores)');
-  await expect(severina).toContainText('Última entrega:');
+  // Validação com usuária: o cartão diz explicitamente que a família já recebeu no mês.
+  await expect(severina).toContainText(/Já recebeu a cesta de \p{L}+\/\d{4} \(\d{2}\/\d{2}\/\d{4}\)/u);
   await expect(page.getByRole('link', { name: 'Cadastrar Nova Família' })).toBeVisible();
   await verificarAcessibilidade(page, 'Tela 2');
 
@@ -126,6 +127,7 @@ test('fluxo completo: Tela 1 → 2 → 3 (aprovada e bloqueada)', async ({ page 
   await expect(page).toHaveURL(/\/entregas\/resultado/);
   await expect(page.getByRole('heading', { name: 'Cesta Registrada com Sucesso' })).toBeVisible();
   await expect(page.getByText(/Maria José da Conceição — \d{2}\/\d{2}\/\d{4} \(Salvo offline\)/)).toBeVisible();
+  await expect(page.getByText('é enviado sozinho para a nuvem quando a internet voltar')).toBeVisible();
 
   const itens = page.getByRole('list', { name: /Lotes em ordem de validade/ }).getByRole('listitem');
   await expect(itens).toHaveCount(3);
@@ -141,6 +143,10 @@ test('fluxo completo: Tela 1 → 2 → 3 (aprovada e bloqueada)', async ({ page 
   await page.getByRole('link', { name: 'Nova Entrega' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Registrar Entrega de Cesta' })).toBeVisible();
   await page.getByRole('button', { name: /Severina Oliveira Santos/ }).click();
+  // Aviso ANTES de confirmar (antes a voluntária só descobria o bloqueio depois de apertar).
+  await expect(page.getByText(/Não entregue a cesta: esta família já recebeu a de \p{L}+\/\d{4}/u)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Confirmar Entrega de Cesta' })).toHaveAccessibleDescription(/Não entregue a cesta/);
+  await verificarAcessibilidade(page, 'Tela 2 (família já atendida)');
   await page.getByRole('button', { name: 'Confirmar Entrega de Cesta' }).click();
   await expect(page.getByRole('heading', { name: 'Entrega Bloqueada: família já retirou cesta neste mês' })).toBeVisible();
   await expect(page.getByText(/Severina Oliveira Santos já recebeu cesta em \p{L}+\/\d{4}/u)).toBeVisible();

@@ -67,7 +67,7 @@ Legenda das verificações: **U** = teste unitário/integração (Vitest) · **E
 | Tela 1: "Sábado, 08h às 12h — Entrega de Cestas (6 voluntários confirmados)" + "Confirmar Minha Presença" | `inicio-page.ts` | E |
 | Tela 1: 3 cartões (≥ 56 px) | `inicio-page.ts` | E |
 | Tela 2: "← Voltar ao Início", label "Buscar família por nome ou CPF parcial" (18 px) | `registrar-entrega-page.ts`, `cabecalho-pagina.ts` | E |
-| Tela 2: Maria José (Status: Ativa) e Severina (Última entrega: 04/12/2026) | seed `dados-demonstracao.ts` | E |
+| Tela 2: Maria José (Status: Ativa) e Severina ("Já recebeu a cesta de Dezembro/2026 (dd/mm/aaaa)" — ajuste da validação; a especificação previa "Última entrega: 04/12/2026") | seed `dados-demonstracao.ts` · `registrar-entrega-page.ts` | E |
 | Tela 2: "Cadastrar Nova Família" e "Confirmar Entrega de Cesta" (56 px) | `registrar-entrega-page.ts` | E |
 | Tela 3: "Cesta Registrada com Sucesso" — "Maria José da Conceição — 06/12/2026 (Salvo offline)" | `resultado-entrega-page.ts` | E |
 | Tela 3: "Entrega Bloqueada: família já retirou cesta neste mês" — "… já recebeu cesta em Dezembro/2026" | `resultado-entrega-page.ts` | E |
