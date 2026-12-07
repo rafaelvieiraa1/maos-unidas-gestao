@@ -242,6 +242,8 @@ test('escala: coordenadora cria turno, voluntário não acessa (RF04)', async ({
   await verificarAcessibilidade(page, 'Escala');
 
   await page.getByRole('link', { name: 'Novo Turno' }).click();
+  // Espera a tela nova: sem isso o rótulo "Tarde" podia ser procurado ainda na tela da escala (teste intermitente).
+  await expect(page.getByRole('heading', { level: 1, name: 'Novo Turno' })).toBeVisible();
   await page.getByLabel(/Tarde/).check();
   await page.getByLabel(/Triagem de Estoque/).check();
   await page.getByLabel(/Carlos Eduardo/).check();
