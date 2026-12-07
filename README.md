@@ -1,6 +1,6 @@
 # Mãos Unidas Gestão
 
-[![CI](https://github.com/jeff-ao/maos-unidas-gestao/actions/workflows/ci.yml/badge.svg)](https://github.com/jeff-ao/maos-unidas-gestao/actions/workflows/ci.yml)
+[![CI](https://github.com/rafaelvieiraa1/maos-unidas-gestao/actions/workflows/ci.yml/badge.svg)](https://github.com/rafaelvieiraa1/maos-unidas-gestao/actions/workflows/ci.yml)
 
 PWA **offline-first** para o **Instituto Mãos Unidas do Bairro** (Mangabeira, João Pessoa – PB), que atende cerca de
 120 famílias com cestas básicas. Alinhado ao **ODS 2 (Fome Zero)**: Meta 2.1 (acesso a alimentos) e Meta 12.3
